@@ -125,7 +125,19 @@ fi
 shopt -s nullglob
 PDFS=(inputs/*.pdf)
 if (( ${#PDFS[@]} == 0 )); then
-  warn "No hay PDFs en inputs/. Añade al menos uno antes de consultar."
+  warn "========================================"
+  warn "⚠️  NO HAY PDFs EN inputs/"
+  warn "========================================"
+  warn "Para usar smartnutri necesitas descargar datos de composición de alimentos:"
+  warn ""
+  warn "🔗 Fuente recomendada: INTA - Universidad de Chile"
+  warn "   Sitio: https://inta.cl/"
+  warn "   Buscar: 'Tabla de Composición de Alimentos'"
+  warn ""
+  warn "📁 Coloca el PDF descargado en: ./inputs/"
+  warn ""
+  warn "La aplicación se iniciará pero mostrará error hasta que agregues datos."
+  warn "========================================"
 fi
 shopt -u nullglob
 
