@@ -1,0 +1,45 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.so
+*.egg-info/
+.eggs/
+
+# Virtual env
+.venv/
+.env/
+.envrc
+
+# VSCode / IDE
+.vscode/
+.idea/
+*.iml
+
+# Cache / data
+cache_ocr/
+chroma_db/
+cache_vectordb.json
+
+# Notebooks
+.ipynb_checkpoints/
+
+# Logs
+*.log
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Streamlit
+.streamlit/
+
+# Generated
+outputs/
+
+# Tesseract temp
+*.traineddata
+
+# Local configs
+*.local

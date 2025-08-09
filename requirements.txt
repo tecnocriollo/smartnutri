@@ -1,0 +1,33 @@
+pip-requirements
+# Core RAG stack
+langchain==0.1.0
+langchain-community==0.0.10
+langchain-ollama==0.0.1
+chromadb==0.4.22
+
+# PDF processing
+pypdf==3.17.4
+pdfplumber==0.11.0
+
+# OCR (opcional, solo si se usan PDFs escaneados)
+pdf2image==1.17.0
+pytesseract==0.3.10
+Pillow==10.3.0
+
+# Embeddings / tokenización
+tiktoken==0.5.2
+
+# Web UI
+streamlit==1.29.0
+
+# Búsqueda ingredientes (agente)
+duckduckgo-search==5.3.0
+
+# Utilidades
+environs==11.0.0  # alternativa a python-dotenv (opcional)
+python-dotenv==1.0.0
+
+# NOTA:
+# - Para OCR necesitas tener instalado poppler y tesseract en el sistema:
+#   Ubuntu/Debian: sudo apt install poppler-utils tesseract-ocr
+# - Puedes eliminar las dependencias OCR si no las necesitas.
