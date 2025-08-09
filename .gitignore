@@ -22,6 +22,11 @@ cache_ocr/
 chroma_db/
 cache_vectordb.json
 
+# Input data files (users must provide their own)
+inputs/*.pdf
+inputs/*.docx
+inputs/*.txt
+
 # Notebooks
 .ipynb_checkpoints/
 

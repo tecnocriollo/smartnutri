@@ -42,6 +42,16 @@ Asegúrate de que Ollama esté corriendo: `ollama serve`.
 sudo apt install poppler-utils tesseract-ocr tesseract-ocr-spa tesseract-ocr-eng
 ```
 
+### Datos de composición de alimentos
+**IMPORTANTE**: Debes conseguir y colocar tu propio PDF de composición de alimentos en la carpeta `inputs/`.
+
+**Fuente recomendada**: Tabla de Composición de Alimentos del Instituto de Nutrición y Tecnología de los Alimentos (INTA) de la Universidad de Chile:
+- Sitio web: [INTA - Universidad de Chile](https://inta.cl/)
+- Buscar: "Tabla de Composición de Alimentos"
+- También disponible en sitios gubernamentales de nutrición de tu país
+
+**Formatos soportados**: PDF (texto nativo o escaneado), DOCX, TXT
+
 ### Python
 Python 3.10+ recomendado.
 
@@ -52,7 +62,9 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-Coloca tus PDFs en `inputs/`.
+**¡IMPORTANTE!** Coloca tu(s) PDF(s) de composición de alimentos en la carpeta `inputs/`. El repositorio no incluye datos por motivos de licencia.
+
+Sin PDFs en `inputs/`, el sistema mostrará un error al inicializar.
 
 ## ▶️ Ejecución
 ```bash
