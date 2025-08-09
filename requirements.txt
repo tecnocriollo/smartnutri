@@ -1,9 +1,15 @@
-pip-requirements
 # Core RAG stack
-langchain==0.1.0
-langchain-community==0.0.10
-langchain-ollama==0.0.1
-chromadb==0.4.22
+langchain==0.3.27
+langchain-community==0.3.27
+langchain-core==0.3.72
+# Actualizado: version más reciente compatible (>=0.2) para evitar issues con 0.1.0
+langchain-ollama>=0.2.0,<0.3.0
+langchain-text-splitters==0.3.9
+chromadb>=1.0.16
+langchain-chroma>=0.2.0
+
+# Pin explícito para resolver conflicto en Python 3.13 (langchain-community requiere numpy>=2.1.0)
+numpy>=2.1.0,<3
 
 # PDF processing
 pypdf==3.17.4
@@ -12,13 +18,14 @@ pdfplumber==0.11.0
 # OCR (opcional, solo si se usan PDFs escaneados)
 pdf2image==1.17.0
 pytesseract==0.3.10
-Pillow==10.3.0
+Pillow==10.4.0
 
 # Embeddings / tokenización
-tiktoken==0.5.2
+# tiktoken se usa solo para conteo eficiente; si falla en tu plataforma puedes comentarlo.
+tiktoken>=0.7.0
 
-# Web UI
-streamlit==1.29.0
+# Web UI (>=1.36 compatible con NumPy 2)
+streamlit>=1.36.0,<2.0
 
 # Búsqueda ingredientes (agente)
 duckduckgo-search==5.3.0
@@ -30,4 +37,7 @@ python-dotenv==1.0.0
 # NOTA:
 # - Para OCR necesitas tener instalado poppler y tesseract en el sistema:
 #   Ubuntu/Debian: sudo apt install poppler-utils tesseract-ocr
+# - Si usas Python <3.13 podrías omitir el pin de numpy y/o usar streamlit 1.29.0.
 # - Puedes eliminar las dependencias OCR si no las necesitas.
+# - Si tiktoken falla al compilar en tu plataforma, instala toolchain: sudo apt install build-essential python3-dev rustc cargo
+#   o simplemente comenta la línea de tiktoken.

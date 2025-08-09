@@ -3,6 +3,14 @@ Sistema RAG para consultas sobre tabla de composición de alimentos
 Utiliza LangChain + Ollama (Qwen2.5) + ChromaDB
 """
 
+# Parche compatibilidad NumPy 2: algunos paquetes legacy usan np.float_
+try:
+    import numpy as np  # type: ignore
+    if not hasattr(np, "float_"):  # NumPy 2 eliminó ciertos alias
+        np.float_ = np.float64  # type: ignore[attr-defined]
+except Exception:  # pragma: no cover
+    pass
+
 from pathlib import Path
 from typing import List
 import hashlib
@@ -12,11 +20,19 @@ import time
 
 from langchain.text_splitter import RecursiveCharacterTextSplitter
 from langchain_community.document_loaders import PyPDFLoader
-from langchain_community.vectorstores import Chroma
 from langchain_ollama import OllamaEmbeddings, OllamaLLM
 from langchain_core.prompts import PromptTemplate
 from langchain_core.runnables import RunnablePassthrough
 from langchain_core.output_parsers import StrOutputParser
+
+# Para compatibilidad con ChromaDB 1.0+, usar langchain-chroma
+try:
+    from langchain_chroma import Chroma
+    USING_NEW_CHROMA = True
+except ImportError:
+    # Fallback a la versión antigua si langchain-chroma no está disponible
+    from langchain_community.vectorstores import Chroma
+    USING_NEW_CHROMA = False
 
 
 class NutricionRAG:
@@ -328,9 +344,11 @@ class NutricionRAG:
         if self._vectordb_cache_valido(documentos):
             print("✅ Cargando vectorstore desde cache...")
             try:
+                # Para langchain-chroma, usar collection_name en lugar de persist_directory
                 self.vectorstore = Chroma(
                     persist_directory=str(self.vectordb_folder),
-                    embedding_function=self.embeddings
+                    embedding_function=self.embeddings,
+                    collection_name="nutrition_docs"
                 )
                 print("✅ Vectorstore cargado desde cache exitosamente!")
                 return
@@ -370,11 +388,8 @@ class NutricionRAG:
             if self.vectordb_folder.exists():
                 shutil.rmtree(self.vectordb_folder)
             
-            self.vectorstore = Chroma.from_documents(
-                documents=chunks_validos,
-                embedding=self.embeddings,
-                persist_directory=str(self.vectordb_folder)
-            )
+            # Crear vectorstore con múltiples estrategias de fallback
+            self.vectorstore = self._crear_vectorstore_con_fallback(chunks_validos)
             
             # Guardar información del cache
             self._guardar_vectordb_cache_info(documentos)
@@ -382,6 +397,87 @@ class NutricionRAG:
             print("Vectorstore creado exitosamente!")
         except Exception as e:
             raise ValueError(f"Error al crear vectorstore: {e}")
+    
+    def _crear_vectorstore_con_fallback(self, chunks_validos):
+        """Crea vectorstore con fallback para diferentes versiones de ChromaDB"""
+        errors = []
+        
+        # Estrategia 1: Usar langchain-chroma (nueva API)
+        if USING_NEW_CHROMA:
+            try:
+                print("   Intentando con langchain-chroma (nueva API)...")
+                vectorstore = Chroma.from_documents(
+                    documents=chunks_validos,
+                    embedding=self.embeddings,
+                    persist_directory=str(self.vectordb_folder),
+                    collection_name="nutrition_docs"
+                )
+                print("   ✅ Éxito con langchain-chroma")
+                return vectorstore
+            except Exception as e:
+                error_msg = f"langchain-chroma falló: {e}"
+                errors.append(error_msg)
+                print(f"   ⚠️ {error_msg}")
+        
+        # Estrategia 2: Usar API básica sin collection_name
+        try:
+            print("   Intentando con API básica...")
+            vectorstore = Chroma.from_documents(
+                documents=chunks_validos,
+                embedding=self.embeddings,
+                persist_directory=str(self.vectordb_folder)
+            )
+            print("   ✅ Éxito con API básica")
+            return vectorstore
+        except Exception as e:
+            error_msg = f"API básica falló: {e}"
+            errors.append(error_msg)
+            print(f"   ⚠️ {error_msg}")
+        
+        # Estrategia 3: Usar ChromaDB directamente y luego envolver con LangChain
+        try:
+            print("   Intentando con ChromaDB directo...")
+            import chromadb
+            
+            # Crear cliente ChromaDB directamente
+            client = chromadb.PersistentClient(path=str(self.vectordb_folder))
+            collection = client.get_or_create_collection(
+                name="nutrition_docs",
+                metadata={"hnsw:space": "cosine"}
+            )
+            
+            # Agregar documentos manualmente
+            print("   Agregando documentos a ChromaDB directo...")
+            for i, chunk in enumerate(chunks_validos):
+                # Generar embedding
+                embedding = self.embeddings.embed_query(chunk.page_content)
+                
+                # Agregar a la colección
+                collection.add(
+                    embeddings=[embedding],
+                    documents=[chunk.page_content],
+                    metadatas=[chunk.metadata],
+                    ids=[f"doc_{i}"]
+                )
+            
+            print(f"   ✅ Agregados {len(chunks_validos)} documentos directamente")
+            
+            # Crear wrapper de LangChain
+            vectorstore = Chroma(
+                client=client,
+                collection_name="nutrition_docs",
+                embedding_function=self.embeddings
+            )
+            print("   ✅ Wrapper LangChain creado")
+            return vectorstore
+            
+        except Exception as e:
+            error_msg = f"ChromaDB directo falló: {e}"
+            errors.append(error_msg)
+            print(f"   ⚠️ {error_msg}")
+        
+        # Si todo falla, lanzar error con todos los intentos
+        raise ValueError(f"No se pudo crear vectorstore. Errores: {'; '.join(errors)}")
         
     def configurar_qa_chain(self):
         """Configura la cadena de pregunta-respuesta"""

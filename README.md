@@ -3,13 +3,15 @@
 smartnutri es un sistema de Retrieval-Augmented Generation (RAG) para consultas sobre composición de alimentos, desarrollado con LangChain, Ollama y modelo local `qwen3:1.7b` (ligero y rápido). Añade modo agente para recetas con extracción de ingredientes y análisis nutricional aproximado.
 
 ## ⚡ Quickstart (one-liner)
-```bash
-bash <(curl -s https://raw.githubusercontent.com/REPO_ORG/REPO_NAME/main/quickstart.sh)  # Ajusta cuando publiques
-```
-O localmente tras clonar:
+Luego de clonar:
 ```bash
 chmod +x quickstart.sh
 ./quickstart.sh
+```
+Si presenta problemas de compilación ejecutar - solo se tendría que hacer una sola vez:
+```bash
+chmod +x quickstart.sh
+./quickstart.sh --system-deps
 ```
 
 ## 📋 Características

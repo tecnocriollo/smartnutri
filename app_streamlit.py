@@ -17,12 +17,12 @@ def inicializar_rag():
 
 def main():
     st.set_page_config(
-        page_title="🥗 RAG Nutrición",
+        page_title="🥗 SmartNUtri",
         page_icon="🥗",
         layout="wide"
     )
     
-    st.title("🥗 Sistema RAG de Composición de Alimentos")
+    st.title("🥗 Sistema de consulta de Composición de Alimentos basado en GenAI")
     st.markdown("---")
     
     # Sidebar con información
